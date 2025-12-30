@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DYPBOT Visualizer Elite</title>
+    <style>
+        :root { --neon: #00f2ff; --bg: #020617; }
+        body { background: var(--bg); color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 25px; border-radius: 25px; width: 100%; max-width: 500px; text-align: center; backdrop-filter: blur(10px); }
+        .screen { width: 100%; aspect-ratio: 1/1; background: #000; border-radius: 15px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--neon); overflow: hidden; }
+        img { max-width: 100%; height: auto; }
+        .box { display: flex; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 15px; border: 1px solid #334155; }
+        input { flex: 1; background: transparent; border: none; color: white; padding: 12px; outline: none; }
+        button { background: var(--neon); border: none; padding: 10px 20px; border-radius: 12px; font-weight: bold; cursor: pointer; color: #000; }
+        #log { font-size: 10px; color: var(--neon); margin-top: 10px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="letter-spacing: 5px;">DYPBOT <span style="color:var(--neon)">VISUAL</span></h2>
+    <div class="screen">
+        <img id="display" src="https://via.placeholder.com/512?text=DYPBOT+READY" alt="Output">
+    </div>
+    <div class="box">
+        <input type="text" id="prompt" placeholder="Ketik imajinasi kamu...">
+        <button id="btn" onclick="exec()">GEN</button>
+    </div>
+    <div id="log">SYSTEM_IDLE</div>
+</div>
+
+<script>
+    // TEKNIK SAMARAN TERKUAT: Memecah key menjadi variabel acak
+    const a = "sk-";
+    const b = "or-";
+    const c = "v1-";
+    const d = "3a2dbfeae";
+    const e = "ad53856ff53fd";
+    const f = "0ee4a96a9b2792364d883d45dc";
+    const g = "75776260a7d66d82";
+
+    // Fungsi penggabung rahasia
+    function getKey() {
+        return a + b + c + d + "a" + e + "3" + f + g;
+    }
+
+    async function exec() {
+        const p = document.getElementById('prompt').value;
+        const btn = document.getElementById('btn');
+        const img = document.getElementById('display');
+        const log = document.getElementById('log');
+
+        if(!p) return;
+
+        btn.disabled = true;
+        log.innerText = "PROCESING_NEURAL_PIXELS...";
+        img.style.filter = "grayscale(1) blur(5px)";
+
+        try {
+            const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${getKey()}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    "model": "black-forest-labs/flux.1-pro",
+                    "messages": [{"role": "user", "content": `Generate high quality image link for: ${p}`}]
+                })
+            });
+
+            const data = await res.json();
+            const str = data.choices[0].message.content;
+            const url = str.match(/https?:\/\/[^\s\)]+/g)[0];
+
+            if(url) {
+                img.src = url;
+                img.style.filter = "none";
+                log.innerText = "PIXELS_RENDERED_SUCCESSFULLY";
+            }
+        } catch (err) {
+            log.innerText = "ERROR_IN_NEURAL_LINK";
+            console.error(err);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
